@@ -1,0 +1,70 @@
+NIGHT SHIFT HACKATHON - PROJECT PLAN
+Deadline: Wed, Dec 23, 2026, 11:59 PM IST
+
+PITCH
+-----
+An overnight agent crew that keeps a government-schemes RAG knowledge base
+fresh and correct. Each night it finds what changed, re-scrapes, cleans,
+verifies, re-indexes, and leaves a morning report.
+The chatbot (ask about schemes, eligibility, how to apply) is only the
+showcase that uses the fresh data.
+
+STACK
+-----
+- Tirion (claude_code provider, Pro plan) - main build tool
+- Omega - agent runtime, crew orchestration, durable checkpoints
+- SonarQube Cloud - quality gate on main
+- Vector DB + structured metadata (no knowledge graph; listed as future work)
+- Source: myScheme.gov.in (respect robots.txt, rate-limit)
+
+AGENT CREW
+----------
+1. Scout       - crawl scheme listings, hash content vs last run,
+                 queue only new/changed pages
+                 checkpoint: per URL
+2. Cleaner     - HTML -> structured record: name, benefits, eligibility
+                 rules (state, age, income, category, occupation, gender),
+                 documents, how to apply, deadline, source URL
+                 checkpoint: per scheme
+3. Librarian   - chunk, embed, upsert to vector DB, version history,
+                 dedupe, retire closed schemes
+                 checkpoint: per scheme version
+4. Verifier    - reject records missing eligibility/source URL, impossible
+                 values, or claims not in the source page; flag for review
+                 checkpoint: per record
+5. Reporter    - morning summary: updated / new / closed schemes, key
+                 changes, records held for human review
+                 checkpoint: end of run
+
+RETRIEVAL
+---------
+Structured filters for eligibility (state, income, category...) + vector
+search for free-text questions. Always cite the source URL.
+
+SUBMISSION CHECKLIST
+--------------------
+[ ] Public GitHub repo + README (agents, how to run, other AI tools used)
+[ ] SonarQube Cloud quality gate passing on main
+[ ] Run log: 6+ hours unattended
+[ ] Pull-the-plug test (stop mid-run, restart, resumes from checkpoint)
+[ ] Demo video <= 3 min (Tirion building, agents working, plug test)
+[ ] Feedback form (Tirion + Omega)
+[ ] Optional: X + LinkedIn posts tagging Sonar, Future AGI, WeMakeDevs
+[ ] Optional: star the Omega repo (bonus draw)
+
+TIMELINE
+--------
+Sat 19 - Tirion + Omega setup (done), repo + SonarQube Cloud, scaffold
+Sun 20 - Scout + Cleaner + checkpoints
+Mon 21 - Librarian + Verifier + Reporter; test pull-the-plug
+Tue 22 - 6-hour unattended run (overnight; disable Windows sleep)
+Wed 23 - minimal chatbot (Streamlit/CLI), demo video, README, submit
+
+RISKS / NOTES
+-------------
+- Overnight agents use their own pay-per-token model via Omega,
+  not the Claude Pro plan (avoid rate-limit stalls in the run log)
+- Windows sleep suspends WSL: run powercfg /change standby-timeout-ac 0
+- Keep the chatbot small; judges score the agents
+- Make the Tirion <-> Omega link visible (shared SonarQube quality bar,
+  shown in the demo) - it's 20 points and the tie-break
